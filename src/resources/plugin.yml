@@ -1,0 +1,18 @@
+name: GrandLandXPBottle
+version: 1.0.0
+main: com.grandland.xpbottle.GrandLandXPBottlePlugin
+api-version: '1.21'
+description: Bottle exact amounts of player XP using Empty Glass Bottles for trading and Auction House sales
+author: GrandLand
+commands:
+  xpbottle:
+    description: Bottle your experience into exact, tradeable XP Bottles
+    usage: /xpbottle <amount|all|NL|check>
+    aliases: [bottlexp, xpb]
+permissions:
+  grandlandxpbottle.use:
+    description: Bottle XP using /xpbottle
+    default: false
+  grandlandxpbottle.admin:
+    description: Reload GrandLandXPBottle configuration
+    default: op

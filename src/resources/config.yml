@@ -1,0 +1,9 @@
+# GrandLandXPBottle Configuration
+# Minimum XP allowed per bottle
+min-xp: 10
+
+# Maximum XP allowed per bottle
+max-xp: 1000000
+
+# Whether redeeming an XP Bottle returns an empty glass bottle
+return-empty-bottle: false
