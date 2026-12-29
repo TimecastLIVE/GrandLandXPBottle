@@ -218,7 +218,7 @@ public final class GrandLandXPBottlePlugin extends JavaPlugin implements Listene
         player.sendMessage(color("&7• &e/xpbottle all &7— Bottle all of your current XP (&e" + formatInt(cur) + " XP&7)"));
         player.sendMessage(color("&7• &e/xpbottle check &7— Check your exact current XP points"));
         player.sendMessage(color("&7Requires &f1 Empty Glass Bottle &7per bottle (exact 1:1 XP, 0% loss)."));
-        player.sendMessage(color("&7Right-click to redeem &7(Shift+Right-Click to redeem a stack). Tradeable on &e/ah&7!"));
+        player.sendMessage(color("&7Right-click to redeem &7(Shift+Right-Click to redeem a stack). Tradeable on &e/flea&7!"));
         player.sendMessage(color("&8&m-----------------------------------------------------"));
     }
 
@@ -249,7 +249,7 @@ public final class GrandLandXPBottlePlugin extends JavaPlugin implements Listene
                 "",
                 color("&aRight-Click &7to redeem instantly"),
                 color("&aShift+Right-Click &7to redeem stack"),
-                color("&8Tradeable with players & on /ah")
+                color("&8Tradeable with players & on /flea")
             ));
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.set(xpAmountKey, PersistentDataType.INTEGER, xp);
