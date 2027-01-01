@@ -5,10 +5,18 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Sign;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Openable;
+import org.bukkit.block.data.type.Bed;
+import org.bukkit.block.data.type.Switch;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -16,6 +24,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -65,6 +74,26 @@ public final class GrandLandXPBottlePlugin extends JavaPlugin implements Listene
 
     // -------------------- Events --------------------
 
+    private static boolean isInteractiveBlock(Block b) {
+        if (b == null) return false;
+        Material m = b.getType();
+        if (m == Material.ENDER_CHEST || m == Material.CRAFTING_TABLE || m == Material.ENCHANTING_TABLE
+            || m == Material.ANVIL || m == Material.CHIPPED_ANVIL || m == Material.DAMAGED_ANVIL
+            || m == Material.GRINDSTONE || m == Material.SMITHING_TABLE || m == Material.STONECUTTER
+            || m == Material.LOOM || m == Material.CARTOGRAPHY_TABLE || m == Material.BEACON
+            || m == Material.BELL || m == Material.NOTE_BLOCK || m == Material.JUKEBOX
+            || m == Material.RESPAWN_ANCHOR || m == Material.REPEATER || m == Material.COMPARATOR
+            || m == Material.DAYLIGHT_DETECTOR) {
+            return true;
+        }
+        BlockData data = b.getBlockData();
+        if (data instanceof Openable || data instanceof Switch || data instanceof Bed) {
+            return true;
+        }
+        BlockState state = b.getState();
+        return state instanceof InventoryHolder || state instanceof Sign;
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteract(PlayerInteractEvent event) {
         Action action = event.getAction();
@@ -77,10 +106,16 @@ public final class GrandLandXPBottlePlugin extends JavaPlugin implements Listene
             return;
         }
 
+        Player player = event.getPlayer();
+        if (action == Action.RIGHT_CLICK_BLOCK && !player.isSneaking() && isInteractiveBlock(event.getClickedBlock())) {
+            // Prevent throwing the vanilla XP bottle while allowing normal chest/sign/door interaction!
+            event.setUseItemInHand(Event.Result.DENY);
+            return;
+        }
+
         // Cancel vanilla Bottle o' Enchanting throw so exact XP is always awarded
         event.setCancelled(true);
 
-        Player player = event.getPlayer();
         int consumeCount = player.isSneaking() ? item.getAmount() : 1;
         long totalToAddLong = (long) storedXp * consumeCount;
         int totalToAdd = (int) Math.min(Integer.MAX_VALUE, totalToAddLong);
@@ -106,7 +141,8 @@ public final class GrandLandXPBottlePlugin extends JavaPlugin implements Listene
 
         // Award exact XP directly (immune to orb theft, lag, or Mending loss)
         int currentXp = getTotalExperience(player);
-        setTotalExperience(player, currentXp + totalToAdd);
+        int targetXp = (int) Math.min((long) Integer.MAX_VALUE, (long) currentXp + (long) totalToAdd);
+        setTotalExperience(player, targetXp);
 
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.15f);
         Particle particle = resolveParticle("HAPPY_VILLAGER", "VILLAGER_HAPPY");
